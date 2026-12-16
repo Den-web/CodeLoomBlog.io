@@ -1,6 +1,6 @@
 ---
-title: 'Under the Hood: Angular's Most Powerful Internal Features'
-description: 'A deep technical exploration of Angular's key architectural components, performance optimizations, and internal mechanisms that power modern web applications.'
+title: "Under the Hood: Angular's Most Powerful Internal Features"
+description: "A deep technical exploration of Angular's key architectural components, performance optimizations, and internal mechanisms that power modern web applications."
 date: '2025-04-22'
 tags: ['ANGULAR', 'JAVASCRIPT', 'FRONTEND', 'ARCHITECTURE']
 ---
@@ -19,11 +19,11 @@ At its core, Zone.js monkey-patches all asynchronous APIs in the browser, includ
 
 ```typescript
 // Zone.js patches these browser APIs
-setTimeout, clearTimeout, setInterval, clearInterval
-requestAnimationFrame, cancelAnimationFrame
-addEventListener, removeEventListener
+;(setTimeout, clearTimeout, setInterval, clearInterval)
+;(requestAnimationFrame, cancelAnimationFrame)
+;(addEventListener, removeEventListener)
 Promise
-fetch, XMLHttpRequest
+;(fetch, XMLHttpRequest)
 ```
 
 When these asynchronous operations complete, Zone.js notifies Angular, triggering change detection. This automatic tracking is why you don't need to manually call `setState()` or similar methods like in other frameworks.
@@ -114,7 +114,6 @@ Angular's dependency injection (DI) system is perhaps its most sophisticated int
 Angular uses a hierarchical injector system with four levels:
 
 1. **ModuleInjector hierarchy**:
-
    - `NullInjector` (platform root)
    - Platform module injectors
    - Root module injector
