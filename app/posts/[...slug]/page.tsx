@@ -3,6 +3,7 @@ import { allPosts } from 'contentlayer/generated'
 import { Metadata } from 'next'
 import { MdxWrapper } from '@/components/mdx-wrapper'
 import { PostExternalLinks } from '@/components/post-external-links'
+import { AuthorIntro } from '@/components/author-intro'
 import { format } from 'date-fns'
 import { CalendarIcon, ClockIcon, TagIcon } from '@heroicons/react/24/outline'
 import { AUTHOR, SITE_NAME, absoluteUrl, ogImageUrl } from '@/lib/site'
@@ -144,6 +145,8 @@ export default async function PostPage({ params }: PostProps) {
           <div className="flex gap-4">{/* Add social share buttons or other actions here */}</div>
         </div>
       </div>
+
+      <AuthorIntro variant="post" />
     </article>
   )
 }

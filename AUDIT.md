@@ -64,7 +64,8 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
   page) as the page's `<h1>`: "Denys Kirev — full-stack developer building AI systems", one
   paragraph on OrchestrAI and the stack, availability (remote/hybrid EU), and buttons **View CV**,
   **Email me**, **LinkedIn**, **GitHub**. Filtered topic views go straight to the posts.
-- Still open: reuse a compact version at the end of every post; a "book a call" link if wanted.
+- Also fixed: the same block (as an `h2`, "About the author") closes every post page.
+- Still open: a "book a call" link if wanted.
 - Naming (open): the CV says "OrchestrAI / Adminly"; the blog, including the new intro, says only
   "OrchestrAI". Decide which name the public sees and use it everywhere (header, About, OG image text in `app/og/route.tsx`).
 
@@ -179,7 +180,7 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 - `app/posts/[...slug]/page.tsx:142` shows "Last updated" = publish date. Remove it or add an
   `updated` frontmatter field (also useful for `dateModified` in JSON-LD and `lastModified` in the
   sitemap).
-- No author box, no "subscribe / RSS / follow on LinkedIn", no related posts at the end of a post —
+- ✅ Author box at the end of every post. Still no "subscribe / RSS" prompt and no related posts —
   the end of an article is the best moment to convert a reader.
 - Post cover images (`<Image>` in MDX) are lazy-loaded even when they are the first thing on the page
   and are requested at `w=1920` for a 718 px slot. Add `priority` for the first image and a `sizes`
@@ -237,6 +238,7 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 5. This file
 6. Render the home page on the server and make it responsive (F2, F4)
 7. Add author intro with contacts to the home page (F3)
+8. Add the author block to the end of every post (F3, S6)
 
 `pnpm build` passes with no warnings: 48 posts generated (was 44; contentlayer reports 49 documents
 including the About page).
