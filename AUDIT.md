@@ -122,13 +122,24 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 - ✅ Topic links now carry `aria-current="page"` for the active topic.
 - ⏳ No "skip to content" link.
 
-### S2. Broken image in OWASP Top 10
+### S2. Broken image in OWASP Top 10 — ✅ fixed on this branch
 
-- `content/posts/owasp-top-10.mdx:22` hotlinks
+- `content/posts/owasp-top-10.mdx:22` hotlinked
   `https://owasp.org/www-project-top-ten/assets/images/mapping.png`. owasp.org answers with a 308
-  redirect and `Cross-Origin-Resource-Policy: same-origin`, so browsers show a broken image
-  (`naturalWidth 0` on the live page). Replace with a local copy (check the OWASP licence, CC BY-SA)
-  or a link.
+  redirect and `Cross-Origin-Resource-Policy: same-origin`, so browsers showed a broken image.
+- Fixed: replaced with a text table "2021 category ← where it came from in 2017" and a link to
+  https://owasp.org/Top10/ (which has the official diagram). Text is readable by screen readers
+  and search engines, and there is no image licence (CC BY-SA) to track.
+
+### S2b. Markdown tables did not render anywhere — ✅ fixed on this branch
+
+- `contentlayer.config.js` had no `remark-gfm`, so every table in 9 posts (`how-dns-works`,
+  `code-complexity`, `hash-cdn`, `angular-internals`, `crc-cards-…`, `linkedin-dark-side-of-nextjs`,
+  `orchestrai-01`, `orchestrai-03`, `owasp-top-10`) showed as raw `| a | b |` text on the live site.
+- Fixed with `remark-gfm` 3 (installed as `remark-gfm-v3`, because contentlayer 0.3 runs on
+  unified 10; `react-markdown` on `/cv` keeps `remark-gfm` 4). Tables scroll inside their own box on
+  small screens; long words in posts may break, and the tag list in the post header wraps — all 48
+  posts fit a 375 px screen.
 
 ### S3. Wrong cover image
 
@@ -239,6 +250,8 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 6. Render the home page on the server and make it responsive (F2, F4)
 7. Add author intro with contacts to the home page (F3)
 8. Add the author block to the end of every post (F3, S6)
+9. Render Markdown tables in posts and stop posts overflowing on mobile (S2b)
+10. Replace the broken OWASP image with a mapping table (S2)
 
 `pnpm build` passes with no warnings: 48 posts generated (was 44; contentlayer reports 49 documents
 including the About page).
