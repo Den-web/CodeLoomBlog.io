@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { AuthorIntro } from '@/components/author-intro'
 import { LinkedInPostCard } from '@/components/linkedin-post-card'
 import { PopularPostsSidebar } from '@/components/popular-posts-sidebar'
 import { PostPagination } from '@/components/post-pagination'
@@ -31,6 +32,8 @@ export function HomePage({ posts, topic, page }: HomePageProps) {
       <TopicsNav posts={posts} selectedTopic={topic} />
 
       <div className="flex-1 min-w-0 pt-6 lg:px-6 lg:pt-12">
+        {topic === null && <AuthorIntro />}
+
         {isLinkedInView && (
           <header className="mb-8 not-prose">
             <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50 mb-2">

@@ -54,17 +54,19 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
   from 228 kB to 91 kB. The page is now rendered per request (it reads search params), which is
   cheap for this size.
 
-### F3. Home page does not say who the author is or how to reach them
+### F3. Home page does not say who the author is or how to reach them — ✅ fixed on this branch
 
 - `components/home-page.tsx:72`, `app/layout.tsx:50-66`
 - Within 10 seconds a visitor sees "by Denys Kirev", a tag list and post cards. Nothing on `/` says
   "full-stack developer", "AI systems" or "founder of OrchestrAI / Adminly", and there is no contact
   link (email exists only on `/about`; the header has LinkedIn and CV only). The page has no `<h1>`.
-- Fix: add a short intro above the list as the page's `<h1>` block, e.g. _"Denys Kirev — full-stack
-  developer building AI systems. Founder of OrchestrAI (Adminly)."_ plus three links:
-  **CV**, **LinkedIn**, **email / book a call**. Reuse it in the footer of every post.
-- Naming: the CV says "OrchestrAI / Adminly"; the blog says only "OrchestrAI". Decide which name the
-  public sees and use it everywhere (header, About, OG image text in `app/og/route.tsx`).
+- Fixed: `components/author-intro.tsx` is shown above the list on `/` (unfiltered view, every
+  page) as the page's `<h1>`: "Denys Kirev — full-stack developer building AI systems", one
+  paragraph on OrchestrAI and the stack, availability (remote/hybrid EU), and buttons **View CV**,
+  **Email me**, **LinkedIn**, **GitHub**. Filtered topic views go straight to the posts.
+- Still open: reuse a compact version at the end of every post; a "book a call" link if wanted.
+- Naming (open): the CV says "OrchestrAI / Adminly"; the blog, including the new intro, says only
+  "OrchestrAI". Decide which name the public sees and use it everywhere (header, About, OG image text in `app/og/route.tsx`).
 
 ### F4. Mobile layout is broken — ✅ fixed on this branch
 
@@ -234,6 +236,7 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 4. Accessibility basics: one h1 per page, real alt text, focus ring, lang=uk (S1)
 5. This file
 6. Render the home page on the server and make it responsive (F2, F4)
+7. Add author intro with contacts to the home page (F3)
 
 `pnpm build` passes with no warnings: 48 posts generated (was 44; contentlayer reports 49 documents
 including the About page).
