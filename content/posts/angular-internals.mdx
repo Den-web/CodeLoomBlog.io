@@ -19,11 +19,11 @@ At its core, Zone.js monkey-patches all asynchronous APIs in the browser, includ
 
 ```typescript
 // Zone.js patches these browser APIs
-;(setTimeout, clearTimeout, setInterval, clearInterval)
-;(requestAnimationFrame, cancelAnimationFrame)
-;(addEventListener, removeEventListener)
+setTimeout, clearTimeout, setInterval, clearInterval
+requestAnimationFrame, cancelAnimationFrame
+addEventListener, removeEventListener
 Promise
-;(fetch, XMLHttpRequest)
+fetch, XMLHttpRequest
 ```
 
 When these asynchronous operations complete, Zone.js notifies Angular, triggering change detection. This automatic tracking is why you don't need to manually call `setState()` or similar methods like in other frameworks.
