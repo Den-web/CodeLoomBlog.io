@@ -5,13 +5,34 @@ import { Inter } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
 import { ModeToggle } from '@/components/mode-toggle'
 import { AnalyticsWrapper } from '@/components/analytics-wrapper'
+import type { Metadata } from 'next'
+import { AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_URL, ogImageUrl } from '@/lib/site'
 
 const inter = Inter({ subsets: ['latin'] })
 
-export const metadata = {
-  title: 'Code Loom Blog',
-  description:
-    'Architecture, full-stack, and AI-augmented delivery — by Denys Kirev, Full-Stack Developer.',
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'Code Loom — Denys Kirev, Full-Stack Developer & AI systems',
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  authors: [{ name: AUTHOR.name, url: AUTHOR.url }],
+  alternates: {
+    canonical: '/',
+    types: { 'application/rss+xml': [{ url: '/rss.xml', title: SITE_NAME }] },
+  },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en_US',
+    url: '/',
+    title: 'Code Loom — Denys Kirev',
+    description: SITE_DESCRIPTION,
+    images: [{ url: ogImageUrl('Code Loom', SITE_DESCRIPTION), width: 1200, height: 630 }],
+  },
+  // Twitter/X falls back to the og:* tags for title, description and image.
+  twitter: { card: 'summary_large_image' },
 }
 
 interface RootLayoutProps {

@@ -2,14 +2,27 @@ import { CvDocument } from '@/components/cv-document'
 import { CvToolbar } from '@/components/cv-toolbar'
 import { CV_PDF_PATH, cvPdfExists, getCvMarkdown } from '@/lib/cv'
 import type { Metadata } from 'next'
+import { ogImageUrl } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'CV — Denys Kirev',
   description:
     'Full-Stack Developer · AI-augmented workflows. Download PDF or view online — single source of truth.',
+  alternates: { canonical: '/cv' },
   openGraph: {
+    url: '/cv',
     title: 'Denys Kirev — Full-Stack Developer CV',
     description: 'AI-focused full-stack · OrchestrAI · React, Next.js, TypeScript, LLM workflows.',
+    images: [
+      {
+        url: ogImageUrl(
+          'Denys Kirev — Full-Stack Developer CV',
+          'React · Next.js · TypeScript · LLM workflows'
+        ),
+        width: 1200,
+        height: 630,
+      },
+    ],
   },
 }
 

@@ -5,6 +5,7 @@ import { MdxWrapper } from '@/components/mdx-wrapper'
 import { PostExternalLinks } from '@/components/post-external-links'
 import { format } from 'date-fns'
 import { CalendarIcon, ClockIcon, TagIcon } from '@heroicons/react/24/outline'
+import { AUTHOR, SITE_NAME, absoluteUrl, ogImageUrl } from '@/lib/site'
 
 interface PostProps {
   params: {
@@ -30,9 +31,28 @@ export async function generateMetadata({ params }: PostProps): Promise<Metadata>
     return {}
   }
 
+  const image = ogImageUrl(post.title, post.description)
+
   return {
     title: post.title,
     description: post.description,
+    alternates: { canonical: post.slug },
+    openGraph: {
+      type: 'article',
+      url: post.slug,
+      title: post.title,
+      description: post.description,
+      publishedTime: new Date(post.date).toISOString(),
+      authors: [AUTHOR.url],
+      tags: post.tags,
+      images: [{ url: image, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.description,
+      images: [image],
+    },
   }
 }
 
@@ -51,8 +71,28 @@ export default async function PostPage({ params }: PostProps) {
 
   const readingTime = Math.ceil(post.body.raw.split(/\s+/).length / 200) // Assuming 200 words per minute
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    datePublished: new Date(post.date).toISOString(),
+    url: absoluteUrl(post.slug),
+    mainEntityOfPage: absoluteUrl(post.slug),
+    image: absoluteUrl(ogImageUrl(post.title, post.description)),
+    keywords: post.tags?.join(', '),
+    inLanguage: 'en',
+    author: { '@type': 'Person', ...AUTHOR },
+    publisher: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url },
+    isPartOf: { '@type': 'Blog', name: SITE_NAME, url: absoluteUrl('/') },
+  }
+
   return (
     <article className="max-w-4xl mx-auto py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
       {/* Header Section */}
       <div className="mb-8">
         <h1 className="text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-100 mb-4">
