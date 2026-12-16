@@ -2,6 +2,13 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
+/* Visible keyboard focus for links and buttons (Tailwind preflight leaves only the UA default). */
+:where(a, button, [role='button'], input, select, textarea, summary):focus-visible {
+  outline: 2px solid #db2777;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 @media print {
   header,
   .cv-no-print {

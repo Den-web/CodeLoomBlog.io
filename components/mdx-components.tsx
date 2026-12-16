@@ -3,8 +3,11 @@
 import Image from 'next/image'
 import { useMDXComponent } from 'next-contentlayer/hooks'
 
+// The post/page template already renders the title as the page's only <h1>,
+// so a `# Heading` inside MDX is demoted to <h2> to keep one h1 per page.
 const components = {
   Image,
+  h1: (props: React.HTMLAttributes<HTMLHeadingElement>) => <h2 {...props} />,
 }
 
 interface MdxProps {
