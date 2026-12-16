@@ -1,4 +1,6 @@
 import { defineDocumentType, makeSource } from 'contentlayer/source-files'
+// contentlayer 0.3 is on unified 10, which needs remark-gfm 3; react-markdown (CV) keeps remark-gfm 4.
+import remarkGfm from 'remark-gfm-v3'
 
 /** @type {import('contentlayer/source-files').ComputedFields} */
 const computedFields = {
@@ -93,4 +95,6 @@ export const Post = defineDocumentType(() => ({
 export default makeSource({
   contentDirPath: './content',
   documentTypes: [Post, Page],
+  // GFM: tables, strikethrough, task lists, autolinks — Markdown tables rendered as raw '|' text without it.
+  mdx: { remarkPlugins: [remarkGfm] },
 })

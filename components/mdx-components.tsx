@@ -8,6 +8,12 @@ import { useMDXComponent } from 'next-contentlayer/hooks'
 const components = {
   Image,
   h1: (props: React.HTMLAttributes<HTMLHeadingElement>) => <h2 {...props} />,
+  // Wide tables scroll inside their own box instead of widening the page on mobile.
+  table: (props: React.TableHTMLAttributes<HTMLTableElement>) => (
+    <div className="overflow-x-auto">
+      <table {...props} />
+    </div>
+  ),
 }
 
 interface MdxProps {

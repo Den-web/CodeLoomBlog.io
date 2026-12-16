@@ -116,7 +116,7 @@ export default async function PostPage({ params }: PostProps) {
           {post.tags && (
             <div className="flex items-center gap-2 flex-wrap">
               <TagIcon className="w-4 h-4" />
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {post.tags.map(tag => (
                   <span
                     key={tag}
