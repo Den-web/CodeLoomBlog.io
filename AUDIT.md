@@ -1,0 +1,236 @@
+# Code Loom blog audit — 2026-12-16
+
+Scope: `origin/main` at `e88af47`, live site https://code-loom-blog-io.vercel.app, production build
+(`pnpm build`, Next 13.5.8 + contentlayer 0.3.4), checks on the live site in a browser (desktop and
+375 px mobile), and every post's frontmatter.
+
+Branch `audit/site-audit` already contains fixes for the items marked **✅ fixed on this branch**.
+Nothing is pushed or deployed.
+
+## Contract with the decision-desk app (unchanged)
+
+The media-container app writes `content/posts/*.mdx` and reads `data/cv.md` from `main`. This branch
+does **not** change the post path, frontmatter field names or `data/cv.md`. One thing the publisher
+must do, though (see F1): escape `'` as `''` inside single-quoted YAML values, or use double quotes
+when a value contains an apostrophe. Otherwise the post silently disappears from the build.
+
+---
+
+## Fix now
+
+### F1. Four posts were silently missing from the live site — ✅ fixed on this branch
+
+- `content/posts/angular-internals.mdx:2`, `how-react-works.mdx:3`,
+  `prompt-engineering-course.mdx:2`, `typescript-evolution.mdx:3`
+- Apostrophes inside single-quoted YAML (`'Angular's …'`) are a YAML parse error. Contentlayer logs
+  `Invalid markdown in 4 documents (Skipping documents)` and the build still passes, so
+  `/posts/angular-internals`, `/posts/how-react-works`, `/posts/prompt-engineering-course` and
+  `/posts/typescript-evolution` return **404 in production**.
+- Why it matters: lost content and lost search traffic, and the same failure will hit any post the
+  decision-desk app generates with an apostrophe in the title or description.
+- Fix: the values are now quoted correctly (Prettier normalised them to double quotes). Follow-ups:
+  - make the build fail on skipped documents (e.g. a `prebuild` script that runs
+    `contentlayer build` and exits non-zero when the output contains `Skipping documents`), so this
+    can never ship silently again;
+  - escape quotes in the media-container publisher.
+- Also fixed: the "React 19s" typo in `react-view-transitions.mdx:3`.
+
+### F2. The home page ships no content to crawlers or link previews
+
+- `app/page.tsx:6`, `components/home-page.tsx:1-3,33`
+- `HomePage` is a client component that calls `useSearchParams()` inside `<Suspense>`. Next bails
+  out of static rendering, so the HTML at `/` contains only `Loading…`, **no `<h1>` and zero links to
+  posts** (checked with `curl` on the live site). Before this branch there was also no sitemap, so
+  crawlers could reach posts only by running JavaScript.
+- It also imports `allPosts` — the full compiled MDX body of every post — into the client bundle:
+  `/` first-load JS is **228 kB gzipped** (the page chunk is ~680 kB raw) versus ~97 kB for a post
+  page, and it grows with every post.
+- Why it matters: the home page is what recruiters and clients see first; it is slow on mobile and
+  invisible to anything that does not run JS.
+- Fix (not done here, it changes the main page's rendering): make `app/page.tsx` a server component
+  that reads `searchParams.topic`, maps posts to light objects (`slug`, `title`, `description`,
+  `date`, `tags`, `featured`, `linkedin*`, `series*`, no `body`), and renders the list on the server.
+  Keep the topic and pagination controls as small client islands, or use links
+  (`/?topic=ai&page=2`) so they work without JS.
+
+### F3. Home page does not say who the author is or how to reach them
+
+- `components/home-page.tsx:72`, `app/layout.tsx:50-66`
+- Within 10 seconds a visitor sees "by Denys Kirev", a tag list and post cards. Nothing on `/` says
+  "full-stack developer", "AI systems" or "founder of OrchestrAI / Adminly", and there is no contact
+  link (email exists only on `/about`; the header has LinkedIn and CV only). The page has no `<h1>`.
+- Fix: add a short intro above the list as the page's `<h1>` block, e.g. _"Denys Kirev — full-stack
+  developer building AI systems. Founder of OrchestrAI (Adminly)."_ plus three links:
+  **CV**, **LinkedIn**, **email / book a call**. Reuse it in the footer of every post.
+- Naming: the CV says "OrchestrAI / Adminly"; the blog says only "OrchestrAI". Decide which name the
+  public sees and use it everywhere (header, About, OG image text in `app/og/route.tsx`).
+
+### F4. Mobile layout is broken
+
+- `components/home-page.tsx:69`, `components/topics-nav.tsx:29` (`w-52`),
+  `components/popular-posts-sidebar.tsx:18` (`w-64`)
+- The three columns have fixed widths and no breakpoints. At 375 px the page is ~624 px wide:
+  titles wrap one word per line and the "Popular on LinkedIn" column is cut off.
+- Fix: stack below `lg` — hide or collapse the topics column (`hidden lg:block` plus a
+  `<details>`/select for topics on mobile) and move the popular block below the list.
+
+### F5. No sitemap, robots.txt, RSS, canonical URLs or share images — ✅ fixed on this branch
+
+- Live: `/robots.txt`, `/sitemap.xml`, `/rss.xml` were 404; the build warned
+  `metadataBase is not set`; no `og:image`, no `twitter:card`, no canonical, no structured data;
+  every page title was bare (`About`, post title) without the site name.
+- Added:
+  - `lib/site.ts` — site URL (`NEXT_PUBLIC_SITE_URL`, default the Vercel domain), author, helpers
+  - `app/layout.tsx` — `metadataBase`, title template `%s · Code Loom`, site description, RSS
+    `<link rel="alternate">`, default OG image, `twitter:card=summary_large_image`
+  - `app/posts/[...slug]/page.tsx` — canonical, `og:type=article`, `publishedTime`, tags,
+    per-post OG image, `BlogPosting` + `Person` JSON-LD
+  - `app/[...slug]/page.tsx`, `app/cv/page.tsx` — canonical + OG image; About got a description
+  - `app/og/route.tsx` — 1200×630 PNG card generated from title/subtitle (edge `ImageResponse`)
+  - `app/sitemap.ts`, `app/robots.ts`, `app/rss.xml/route.ts`
+- Verified locally: robots and sitemap (51 URLs) resolve, RSS validates with `xmllint`, the OG route
+  returns a PNG, canonicals point at real URLs.
+- After deploy: submit the sitemap in Google Search Console and Bing Webmaster Tools; test a post URL
+  in the LinkedIn Post Inspector (LinkedIn caches previews).
+- If a custom domain is added later, set `NEXT_PUBLIC_SITE_URL` in Vercel.
+
+---
+
+## Soon
+
+### S1. Accessibility basics — ✅ partly fixed on this branch
+
+- ✅ Two `<h1>` per page on 20 posts and on `/about` (template title + `# …` in MDX). MDX `h1` now
+  renders as `h2` (`components/mdx-components.tsx`).
+- ✅ 17 images had `alt="Image"` (e.g. `content/posts/design-patterns.mdx:8,48,229,425`); now
+  descriptive.
+- ✅ No visible focus style anywhere; added a `:focus-visible` outline in `app/globals.css`.
+- ✅ The Ukrainian banner in an English page (`components/post-external-links.tsx:39`) now has
+  `lang="uk"`. Consider an English version of the banner instead: the rest of the page is English.
+- ⏳ Contrast: `text-pink-500` on white (topic labels `components/topics-nav.tsx:24`, tags
+  `components/home-page.tsx:150`) is **3.5:1**, and white on `bg-pink-500` (active topic,
+  current page in pagination) is the same — both fail WCAG AA (4.5:1). Use `pink-600`/`pink-700`.
+- ⏳ Very small text: `text-[10px]` in `components/popular-posts-sidebar.tsx:28` and
+  `components/linkedin-post-card.tsx:23`. Use at least 12 px.
+- ⏳ Theme toggle (`components/mode-toggle.tsx:10`) is a 24×24 px target; give it
+  44×44 px and an `aria-label` that says the target theme.
+- ⏳ Topic filter buttons do not expose state; add `aria-pressed` to the active topic in
+  `components/topics-nav.tsx`.
+- ⏳ No "skip to content" link.
+
+### S2. Broken image in OWASP Top 10
+
+- `content/posts/owasp-top-10.mdx:22` hotlinks
+  `https://owasp.org/www-project-top-ten/assets/images/mapping.png`. owasp.org answers with a 308
+  redirect and `Cross-Origin-Resource-Policy: same-origin`, so browsers show a broken image
+  (`naturalWidth 0` on the live page). Replace with a local copy (check the OWASP licence, CC BY-SA)
+  or a link.
+
+### S3. Wrong cover image
+
+- `content/posts/generalization-classes-subtypes-interfaces.mdx:10` reuses
+  `/blog-post-complexity.png` (the Code Complexity cover).
+
+### S4. Tags and taxonomy
+
+- 12 posts have **no tags** (all the 2024 software-design series: `abstraction-…`,
+  `architects-journey`, `architecture-is-everything`, `crc-cards-…`, `decomposition-…`,
+  `encapsulation-…`, `from-whiteboards-to-millions`, `models-bridge-…`,
+  `requirements-conceptual-technical-design`, `software-architecture-tradeoffs`,
+  `software-design-architecture-career`, `solution-architect-role-and-responsibilities`), so they
+  are unreachable from any topic filter. They also share one date (2024-06-09) and look like a
+  series: give them `series: software-design` and `seriesOrder`.
+- 31 tags for 49 posts; 11 tags are used once (`ACCESSIBILITY`, `ANGULAR`, `CSS`, `HITL`, `NEWS`,
+  `NODE`, `OOP`, `PIPELINE`, `SOFTWARE-DESIGN`, `TOOLS`, `TURBOPACK`) and `GUIDE` is on 23 posts
+  and says nothing. Merge into ~10 topics that match the positioning (AI systems, Architecture,
+  Next.js/React, TypeScript/JavaScript, Security, Performance, Career) and drop `GUIDE`, `WEB`,
+  `CORE`.
+- Near-duplicates that compete in search: `design-patterns.mdx` ("TypeScript Best Practices and
+  Design Patterns") vs `typescript-best-practices.mdx` ("TypeScript Best Practices and Advanced
+  Patterns"); four prompt-engineering posts (`ai-prompts-improvement`, `optimizing-ai-responses`,
+  `effective-prompt-writing`, `prompt-engineering-course`). Retitle or merge.
+- Short, generic descriptions (`code-complexity.mdx:3`, "Understanding code complexity and how to
+  measure it"; several "Comprehensive guide to …"). These become the Google snippet and the OG
+  subtitle: rewrite to say who it is for and what they will get.
+- Series: OrchestrAI parts 1–3 are ordered correctly (`seriesOrder` 1–3, cross-links resolve). There
+  is no "next / previous in series" navigation on the post page; add it from `series`/`seriesOrder`.
+
+### S5. CV PDF can drift from `data/cv.md`
+
+- `lib/cv.ts:6`, `scripts/build-cv-pdf.mjs`
+- The PDF in `public/cv/` is generated locally (needs Chrome) and committed. When the decision-desk
+  app updates `data/cv.md` through a PR, the online CV changes but the PDF does not. Options: run
+  `cv:pdf` in a GitHub Action on changes to `data/cv.md` and commit the result, or add a check that
+  fails when `data/cv.md` is newer than the PDF.
+- The PDF file name has the year (`…-2026.pdf`); a stable name (`Denys_Kirev-CV.pdf`) keeps old links
+  working next year.
+- Privacy: `data/cv.md:5` publishes a phone number and email on a public, indexable page. That is a
+  choice, but scrapers will pick them up; consider email only on the web version and the phone in the
+  PDF.
+- `/cv` page has a good title and description; the `<h1>` is "DENYS KIREV" in capitals from
+  Markdown — fine for print, screen readers spell some all-caps names letter by letter; consider
+  normal case with CSS `uppercase`.
+
+### S6. Post page details
+
+- `app/posts/[...slug]/page.tsx:142` shows "Last updated" = publish date. Remove it or add an
+  `updated` frontmatter field (also useful for `dateModified` in JSON-LD and `lastModified` in the
+  sitemap).
+- No author box, no "subscribe / RSS / follow on LinkedIn", no related posts at the end of a post —
+  the end of an article is the best moment to convert a reader.
+- Post cover images (`<Image>` in MDX) are lazy-loaded even when they are the first thing on the page
+  and are requested at `w=1920` for a 718 px slot. Add `priority` for the first image and a `sizes`
+  attribute (e.g. a custom MDX `Image` wrapper).
+
+---
+
+## Later
+
+### L1. Source images are 1.7–4.2 MB PNGs
+
+- `public/*.png` (17 files, ~45 MB in the repo). `next/image` converts them on the fly, so visitors
+  get ~150 kB, but the repo, deploys and Vercel image-optimisation usage carry the weight. Convert
+  to WebP/AVIF at 1440 px wide (~100–200 kB each).
+
+### L2. Dependencies
+
+- Next 13.5.8, React 18.2, contentlayer 0.3.4 (unmaintained; `contentlayer2` is the maintained
+  fork). Next 13.5.8 has known advisories fixed in later releases (the middleware bypass
+  CVE-2025-29927 does not apply: there is no middleware). Plan an upgrade to the current Next major
+  with `contentlayer2`.
+- `next.config.js:8` still sets `experimental.serverActions` (unused).
+- `images.domains` is deprecated in favour of `images.remotePatterns`.
+- Two lockfiles (`package-lock.json` and `pnpm-lock.yaml`); Vercel uses pnpm. Delete
+  `package-lock.json`.
+- `vercel.json` installs with `--no-frozen-lockfile`, so a deploy can resolve different versions
+  than local. Prefer a frozen install.
+- `tsconfig.tsbuildinfo` is committed and changes on every build; add it to `.gitignore`.
+- Browserslist data is 23 months old (`npx update-browserslist-db@latest`).
+- Husky prints a deprecation warning for `.husky/pre-commit` (remove the two `husky.sh` lines).
+
+### L3. Leftovers
+
+- `app/api/hello/route.ts` — template route, public at `/api/hello`. Delete.
+- `components/custom-image.tsx` is unused.
+- `README.md` says "Built from the Next.js + Contentlayer template"; `package.json` name is
+  `next-contentlayer`.
+
+### L4. Tooling note — ✅ fixed on this branch
+
+- The lint-staged hook runs Prettier on `.mdx`, and Prettier reformatted code inside fenced blocks
+  (it turned a list of API names in `angular-internals.mdx` into `;(setTimeout, …)`).
+  `.prettierrc` now turns off embedded-language formatting for Markdown/MDX.
+  Posts created through the GitHub API by the decision-desk app skip the hook, so they are not
+  affected either way.
+
+---
+
+## Commits on `audit/site-audit`
+
+1. Fix YAML quoting that dropped four posts from the build (F1)
+2. Stop Prettier from rewriting code blocks inside MDX posts (L4)
+3. Add sitemap, robots, RSS, canonical URLs, Open Graph images and JSON-LD (F5)
+4. Accessibility basics: one h1 per page, real alt text, focus ring, lang=uk (S1)
+5. This file
+
+`pnpm build` passes with no warnings: 49 posts generated (was 45).
