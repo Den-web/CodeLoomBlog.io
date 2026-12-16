@@ -46,27 +46,23 @@ export default function RootLayout({ children }: RootLayoutProps) {
         className={`antialiased min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50 ${inter.className}`}
       >
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <div className="max-w-7xl mx-auto py-10 px-4">
-            <header>
-              <div className="absolute top-5 right-5">
-                <ModeToggle />
-              </div>
+          <div className="max-w-7xl mx-auto py-6 lg:py-10 px-4">
+            <header className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <span className="flex items-center gap-2 italic">
+                <Link href="https://github.com/Den-web" target="_blank" rel="noopener noreferrer">
+                  <Image
+                    alt="Denys Kirev on GitHub"
+                    src="https://avatars.githubusercontent.com/Den-web"
+                    width={32}
+                    height={32}
+                    className="rounded-full"
+                  />
+                </Link>
+                by Denys Kirev
+              </span>
 
-              <div className="flex items-center justify-between">
-                <span className="relative top-[4px] italic justify-end p-4">
-                  <Link href="https://github.com/Den-web" target="_blank">
-                    <Image
-                      alt="Denys Kirev"
-                      src="https://avatars.githubusercontent.com/Den-web"
-                      width={32}
-                      height={32}
-                      className="relative -top-1 mx-1 inline rounded-full"
-                    />
-                  </Link>
-                  by Denys Kirev
-                </span>
-
-                <nav className="ml-auto text-sm font-medium space-x-6">
+              <div className="ml-auto flex items-center gap-4 sm:gap-6">
+                <nav aria-label="Main" className="flex gap-4 sm:gap-6 text-sm font-medium">
                   <Link href="/">Home</Link>
                   <Link href="/about">About</Link>
                   <Link href="/cv">CV</Link>
@@ -78,6 +74,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
                     LinkedIn
                   </Link>
                 </nav>
+                <ModeToggle />
               </div>
             </header>
             <main>{children}</main>

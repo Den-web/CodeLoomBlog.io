@@ -1,15 +1,57 @@
 import { Post } from 'contentlayer/generated'
 
+/** The fields the home page needs — no MDX body, so it stays out of the HTML payload. */
+export type PostSummary = Pick<
+  Post,
+  | '_id'
+  | 'slug'
+  | 'title'
+  | 'description'
+  | 'date'
+  | 'tags'
+  | 'featured'
+  | 'popularityScore'
+  | 'linkedinUrl'
+  | 'linkedinReactions'
+  | 'linkedinComments'
+  | 'linkedinDiscovery'
+  | 'series'
+  | 'seriesOrder'
+  | 'blogFirst'
+  | 'linkedinMirror'
+>
+
+export function toPostSummary(post: Post): PostSummary {
+  return {
+    _id: post._id,
+    slug: post.slug,
+    title: post.title,
+    description: post.description,
+    date: post.date,
+    tags: post.tags,
+    featured: post.featured,
+    popularityScore: post.popularityScore,
+    linkedinUrl: post.linkedinUrl,
+    linkedinReactions: post.linkedinReactions,
+    linkedinComments: post.linkedinComments,
+    linkedinDiscovery: post.linkedinDiscovery,
+    series: post.series,
+    seriesOrder: post.seriesOrder,
+    blogFirst: post.blogFirst,
+    linkedinMirror: post.linkedinMirror,
+  }
+}
+
 export const ORCHESTRAI_TOPIC = 'ORCHESTRAI'
 export const LINKEDIN_TOPIC = 'LINKEDIN'
 export const POSTS_PER_PAGE = 10
 
-export function isOrchestraiPost(post: Post): boolean {
+export function isOrchestraiPost(post: PostSummary): boolean {
   return post.series === 'orchestrai' || (post.tags?.includes(ORCHESTRAI_TOPIC) ?? false)
 }
 
 /** Mirrors of LinkedIn posts — linked original + engagement metrics on the blog. */
-export function isLinkedInMirrorPost(post: Post): boolean {
+export function isLinkedInMirrorPost(post: PostSummary): boolean {
   if (post.blogFirst) {
     return false
   }
@@ -19,7 +61,7 @@ export function isLinkedInMirrorPost(post: Post): boolean {
   return Boolean(post.linkedinUrl)
 }
 
-export function getPopularityScore(post: Post): number {
+export function getPopularityScore(post: PostSummary): number {
   if (post.popularityScore && post.popularityScore > 0) {
     return post.popularityScore
   }
@@ -29,7 +71,7 @@ export function getPopularityScore(post: Post): number {
   return 0
 }
 
-export function sortPostsForHome(posts: Post[]): Post[] {
+export function sortPostsForHome<T extends PostSummary>(posts: T[]): T[] {
   return [...posts].sort((a, b) => {
     const aFeatured = a.featured ? 1 : 0
     const bFeatured = b.featured ? 1 : 0
@@ -44,7 +86,7 @@ export function sortPostsForHome(posts: Post[]): Post[] {
   })
 }
 
-export function sortOrchestraiPosts(posts: Post[]): Post[] {
+export function sortOrchestraiPosts<T extends PostSummary>(posts: T[]): T[] {
   return [...posts].sort((a, b) => {
     const orderDiff = (a.seriesOrder ?? 99) - (b.seriesOrder ?? 99)
     if (orderDiff !== 0) {
@@ -54,13 +96,13 @@ export function sortOrchestraiPosts(posts: Post[]): Post[] {
   })
 }
 
-export function sortLinkedInMirrorPosts(posts: Post[]): Post[] {
+export function sortLinkedInMirrorPosts<T extends PostSummary>(posts: T[]): T[] {
   return [...posts]
     .filter(isLinkedInMirrorPost)
     .sort((a, b) => getPopularityScore(b) - getPopularityScore(a))
 }
 
-export function filterPostsByTopic(posts: Post[], topic: string | null): Post[] {
+export function filterPostsByTopic<T extends PostSummary>(posts: T[], topic: string | null): T[] {
   if (!topic) {
     return posts
   }
@@ -89,7 +131,7 @@ export function paginatePosts<T>(items: T[], page: number, perPage: number = POS
 
 const RESERVED_TAGS = new Set([ORCHESTRAI_TOPIC, LINKEDIN_TOPIC])
 
-export function getTopicList(posts: Post[]): {
+export function getTopicList(posts: PostSummary[]): {
   orchestraiCount: number
   linkedinCount: number
   tags: string[]
@@ -110,7 +152,7 @@ export function getTopicList(posts: Post[]): {
   }
 }
 
-export function countPostsForTopic(posts: Post[], topic: string): number {
+export function countPostsForTopic(posts: PostSummary[], topic: string): number {
   if (topic === ORCHESTRAI_TOPIC) {
     return posts.filter(isOrchestraiPost).length
   }
@@ -120,11 +162,11 @@ export function countPostsForTopic(posts: Post[], topic: string): number {
   return posts.filter(post => post.tags?.includes(topic)).length
 }
 
-export function getPopularPosts(posts: Post[], limit = 5): Post[] {
+export function getPopularPosts<T extends PostSummary>(posts: T[], limit = 5): T[] {
   return sortLinkedInMirrorPosts(posts).slice(0, limit)
 }
 
-export function formatLinkedInStats(post: Post): string | null {
+export function formatLinkedInStats(post: PostSummary): string | null {
   const parts: string[] = []
   if (post.linkedinReactions) {
     parts.push(`${post.linkedinReactions} reactions`)
@@ -136,4 +178,28 @@ export function formatLinkedInStats(post: Post): string | null {
     parts.push(`${post.linkedinDiscovery} discovery`)
   }
   return parts.length ? parts.join(' · ') : null
+}
+
+/** `?topic=` values are lower-case topic names: `linkedin`, `orchestrai`, `next-js`, … */
+export function topicFromQuery(query: string | undefined, posts: PostSummary[]): string | null {
+  if (!query) {
+    return null
+  }
+  const topic = query.toUpperCase()
+  if (topic === LINKEDIN_TOPIC || topic === ORCHESTRAI_TOPIC) {
+    return topic
+  }
+  return getTopicList(posts).tags.includes(topic) ? topic : null
+}
+
+export function homeHref(topic: string | null, page = 1): string {
+  const params = new URLSearchParams()
+  if (topic) {
+    params.set('topic', topic.toLowerCase())
+  }
+  if (page > 1) {
+    params.set('page', String(page))
+  }
+  const query = params.toString()
+  return query ? `/?${query}` : '/'
 }

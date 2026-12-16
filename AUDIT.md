@@ -35,7 +35,7 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
   - escape quotes in the media-container publisher.
 - Also fixed: the "React 19s" typo in `react-view-transitions.mdx:3`.
 
-### F2. The home page ships no content to crawlers or link previews
+### F2. The home page ships no content to crawlers or link previews — ✅ fixed on this branch
 
 - `app/page.tsx:6`, `components/home-page.tsx:1-3,33`
 - `HomePage` is a client component that calls `useSearchParams()` inside `<Suspense>`. Next bails
@@ -47,11 +47,12 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
   page, and it grows with every post.
 - Why it matters: the home page is what recruiters and clients see first; it is slow on mobile and
   invisible to anything that does not run JS.
-- Fix (not done here, it changes the main page's rendering): make `app/page.tsx` a server component
-  that reads `searchParams.topic`, maps posts to light objects (`slug`, `title`, `description`,
-  `date`, `tags`, `featured`, `linkedin*`, `series*`, no `body`), and renders the list on the server.
-  Keep the topic and pagination controls as small client islands, or use links
-  (`/?topic=ai&page=2`) so they work without JS.
+- Fixed: `app/page.tsx` is a server component that reads `?topic=` and `?page=`, maps posts to
+  `PostSummary` (no MDX body, `lib/posts.ts`) and renders the list on the server. Topics, tags and
+  pagination are plain links (`/?topic=next-js&page=2`), so they work without JS and are crawlable;
+  existing `?topic=linkedin` / `?topic=orchestrai` links keep working. `/` first-load JS dropped
+  from 228 kB to 91 kB. The page is now rendered per request (it reads search params), which is
+  cheap for this size.
 
 ### F3. Home page does not say who the author is or how to reach them
 
@@ -65,14 +66,16 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 - Naming: the CV says "OrchestrAI / Adminly"; the blog says only "OrchestrAI". Decide which name the
   public sees and use it everywhere (header, About, OG image text in `app/og/route.tsx`).
 
-### F4. Mobile layout is broken
+### F4. Mobile layout is broken — ✅ fixed on this branch
 
 - `components/home-page.tsx:69`, `components/topics-nav.tsx:29` (`w-52`),
   `components/popular-posts-sidebar.tsx:18` (`w-64`)
 - The three columns have fixed widths and no breakpoints. At 375 px the page is ~624 px wide:
   titles wrap one word per line and the "Popular on LinkedIn" column is cut off.
-- Fix: stack below `lg` — hide or collapse the topics column (`hidden lg:block` plus a
-  `<details>`/select for topics on mobile) and move the popular block below the list.
+- Fixed: below `lg` the columns stack — topics become one horizontally scrollable row of chips,
+  the "Popular on LinkedIn" block moves under the list (two columns from `sm`), and the header
+  wraps with the theme toggle inline instead of absolutely positioned. Checked at 375 px: no
+  horizontal overflow.
 
 ### F5. No sitemap, robots.txt, RSS, canonical URLs or share images — ✅ fixed on this branch
 
@@ -107,15 +110,13 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 - ✅ No visible focus style anywhere; added a `:focus-visible` outline in `app/globals.css`.
 - ✅ The Ukrainian banner in an English page (`components/post-external-links.tsx:39`) now has
   `lang="uk"`. Consider an English version of the banner instead: the rest of the page is English.
-- ⏳ Contrast: `text-pink-500` on white (topic labels `components/topics-nav.tsx:24`, tags
-  `components/home-page.tsx:150`) is **3.5:1**, and white on `bg-pink-500` (active topic,
-  current page in pagination) is the same — both fail WCAG AA (4.5:1). Use `pink-600`/`pink-700`.
-- ⏳ Very small text: `text-[10px]` in `components/popular-posts-sidebar.tsx:28` and
-  `components/linkedin-post-card.tsx:23`. Use at least 12 px.
-- ⏳ Theme toggle (`components/mode-toggle.tsx:10`) is a 24×24 px target; give it
-  44×44 px and an `aria-label` that says the target theme.
-- ⏳ Topic filter buttons do not expose state; add `aria-pressed` to the active topic in
-  `components/topics-nav.tsx`.
+- ✅ Contrast on the home page: topic labels and tags were `text-pink-500` on white (**3.5:1**) and
+  the active topic / current page was white on `bg-pink-500` (same) — both failed WCAG AA. Now
+  `pink-600`/`pink-700` (≥ 4.6:1). Other `pink-500` uses elsewhere are worth a sweep.
+- ✅ `text-[10px]` in the popular sidebar and LinkedIn card is now 12 px.
+- ⏳ Theme toggle (`components/mode-toggle.tsx:11`) grew from 24 to 32 px; 44×44 px is the
+  comfortable target. Its label "Toggle mode" could name the target theme.
+- ✅ Topic links now carry `aria-current="page"` for the active topic.
 - ⏳ No "skip to content" link.
 
 ### S2. Broken image in OWASP Top 10
@@ -140,7 +141,7 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
   `software-design-architecture-career`, `solution-architect-role-and-responsibilities`), so they
   are unreachable from any topic filter. They also share one date (2024-06-09) and look like a
   series: give them `series: software-design` and `seriesOrder`.
-- 31 tags for 49 posts; 11 tags are used once (`ACCESSIBILITY`, `ANGULAR`, `CSS`, `HITL`, `NEWS`,
+- 31 tags for 48 posts; 11 tags are used once (`ACCESSIBILITY`, `ANGULAR`, `CSS`, `HITL`, `NEWS`,
   `NODE`, `OOP`, `PIPELINE`, `SOFTWARE-DESIGN`, `TOOLS`, `TURBOPACK`) and `GUIDE` is on 23 posts
   and says nothing. Merge into ~10 topics that match the positioning (AI systems, Architecture,
   Next.js/React, TypeScript/JavaScript, Security, Performance, Career) and drop `GUIDE`, `WEB`,
@@ -232,5 +233,7 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 3. Add sitemap, robots, RSS, canonical URLs, Open Graph images and JSON-LD (F5)
 4. Accessibility basics: one h1 per page, real alt text, focus ring, lang=uk (S1)
 5. This file
+6. Render the home page on the server and make it responsive (F2, F4)
 
-`pnpm build` passes with no warnings: 49 posts generated (was 45).
+`pnpm build` passes with no warnings: 48 posts generated (was 44; contentlayer reports 49 documents
+including the About page).

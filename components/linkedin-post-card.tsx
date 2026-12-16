@@ -1,9 +1,8 @@
 import Link from 'next/link'
-import { Post } from 'contentlayer/generated'
-import { formatLinkedInStats } from '@/lib/posts'
+import { PostSummary, formatLinkedInStats } from '@/lib/posts'
 
 interface LinkedInPostCardProps {
-  post: Post
+  post: PostSummary
   variant?: 'compact' | 'featured'
 }
 
@@ -20,7 +19,7 @@ export function LinkedInPostCard({ post, variant = 'compact' }: LinkedInPostCard
       }`}
     >
       <div className="flex items-start justify-between gap-2 mb-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300">
+        <span className="text-xs font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300">
           LinkedIn
         </span>
         {stats && (
