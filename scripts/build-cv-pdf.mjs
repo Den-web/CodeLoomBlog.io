@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Build CV PDF from content/cv.md → public/cv/Denys_Kirev-Full-Stack_Developer-2026.pdf
- * Uses system Chrome (macOS) or CHROME_PATH env. Run: pnpm cv:pdf
+ * Build CV PDF from data/cv.md → public/cv/Denys_Kirev-Full-Stack_Developer-2026.pdf
+ * Uses system Chrome (macOS/Linux) or CHROME_PATH env. Run: pnpm cv:pdf
+ * Runs automatically in .github/workflows/cv-pdf.yml when data/cv.md changes on main.
  */
 import fs from 'fs'
 import path from 'path'
@@ -38,12 +39,15 @@ if (!fs.existsSync(input)) {
   process.exit(1)
 }
 
+const isCI = Boolean(process.env.CI)
+
 const executablePath = resolveChrome()
 if (!executablePath) {
   console.error(
     'Chrome not found. Set CHROME_PATH or install Google Chrome. PDF skipped — /cv still works with Print.'
   )
-  process.exit(0)
+  // Locally a missing Chrome is not fatal; in CI (the GitHub Action) it must fail loudly.
+  process.exit(isCI ? 1 : 0)
 }
 
 const md = fs.readFileSync(input, 'utf8')
@@ -64,6 +68,8 @@ fs.mkdirSync(outDir, { recursive: true })
 const browser = await puppeteer.launch({
   headless: true,
   executablePath,
+  // GitHub's Ubuntu runners block Chrome's user-namespace sandbox; the input is our own Markdown.
+  args: isCI ? ['--no-sandbox'] : [],
 })
 try {
   const page = await browser.newPage()

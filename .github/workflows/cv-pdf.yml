@@ -1,0 +1,62 @@
+# Rebuilds the CV PDF (public/cv/*.pdf) whenever data/cv.md or the PDF template changes on main,
+# and commits it back so the next Vercel deploy serves a PDF that matches the online CV.
+name: Build CV PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - data/cv.md
+      - scripts/build-cv-pdf.mjs
+      - scripts/cv-pdf.css
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cv-pdf
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Inter font
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter
+
+      - name: Build PDF
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: pnpm cv:pdf
+
+      - name: Commit PDF if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/cv/
+          if git diff --cached --quiet; then
+            echo "PDF unchanged."
+            exit 0
+          fi
+          git commit -m "Rebuild CV PDF from data/cv.md" -m "Built by the 'Build CV PDF' workflow from ${GITHUB_SHA::7}."
+          # main may have moved while we built; replay on top instead of failing.
+          git pull --rebase origin main
+          git push origin HEAD:main

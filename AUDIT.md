@@ -173,13 +173,17 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 - Series: OrchestrAI parts 1–3 are ordered correctly (`seriesOrder` 1–3, cross-links resolve). There
   is no "next / previous in series" navigation on the post page; add it from `series`/`seriesOrder`.
 
-### S5. CV PDF can drift from `data/cv.md`
+### S5. CV PDF can drift from `data/cv.md` — ✅ drift fixed (CI); naming and privacy open
 
 - `lib/cv.ts:6`, `scripts/build-cv-pdf.mjs`
-- The PDF in `public/cv/` is generated locally (needs Chrome) and committed. When the decision-desk
-  app updates `data/cv.md` through a PR, the online CV changes but the PDF does not. Options: run
-  `cv:pdf` in a GitHub Action on changes to `data/cv.md` and commit the result, or add a check that
-  fails when `data/cv.md` is newer than the PDF.
+- Was: the PDF in `public/cv/` was generated locally (needs Chrome) and committed by hand, so a PR
+  from the decision-desk app that changes `data/cv.md` updated the online CV but not the PDF.
+- Fixed: `.github/workflows/cv-pdf.yml` runs on every push to `main` that touches `data/cv.md`,
+  `scripts/build-cv-pdf.mjs` or `scripts/cv-pdf.css` (and by hand via "Run workflow"). It builds the
+  PDF with the runner's Chrome and the Inter font (same family as the site) and commits it back to
+  `main` as `github-actions[bot]`; Vercel then deploys again with the new PDF. For a minute or two
+  after a CV merge the old PDF is still served. In CI the script fails if Chrome is missing instead
+  of silently skipping.
 - The PDF file name has the year (`…-2026.pdf`); a stable name (`Denys_Kirev-CV.pdf`) keeps old links
   working next year.
 - Privacy: `data/cv.md:5` publishes a phone number and email on a public, indexable page. That is a
@@ -256,6 +260,10 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 9. Render Markdown tables in posts and stop posts overflowing on mobile (S2b)
 10. Replace the broken OWASP image with a mapping table (S2)
 11. One tag vocabulary for all posts, labels on the site, tag check script (S4)
+
+On `ci/cv-pdf-autobuild` (after PR #2 was merged):
+
+12. Rebuild the CV PDF in GitHub Actions when data/cv.md changes (S5)
 
 `pnpm build` passes with no warnings: 48 posts generated (was 44; contentlayer reports 49 documents
 including the About page).
