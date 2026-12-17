@@ -31,9 +31,9 @@ export function AuthorIntro({ variant = 'home' }: AuthorIntroProps) {
         Denys Kirev — full-stack developer building AI systems
       </Heading>
       <p className="mt-3 text-base text-zinc-700 dark:text-zinc-300 max-w-2xl">
-        Founder of <strong>OrchestrAI</strong> — AI SaaS that turns Instagram DMs into structured
-        orders. 8+ years with React, Next.js, TypeScript, Node.js and LLM workflows. Here I write
-        about architecture, full-stack delivery and AI in production.
+        Founder of <strong>OrchestrAI</strong> (since 2024) — AI SaaS that turns Instagram DMs into
+        structured orders. 8+ years with React, Next.js, TypeScript, Node.js and LLM workflows. Here
+        I write about architecture, full-stack delivery and AI in production.
       </p>
       <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
         Open to full-stack / senior frontend roles — remote or hybrid (EU). Based in Rijeka,

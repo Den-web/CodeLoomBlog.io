@@ -7,7 +7,7 @@ Rijeka, Croatia (GMT+1) · Ukrainian national · Work permit holder (Croatia) ·
 
 ## SUMMARY
 
-8+ years as a full-stack developer building web admin, SaaS, dashboards, and 3D/WebGL products across AI SaaS, fintech, logistics, and cybersecurity. Since Jan 2024 (~2 yrs), founder of OrchestrAI — production AI SaaS (Instagram DMs → structured orders for e-commerce). Strong in React, TypeScript, Node.js, PostgreSQL, Python, and LLM-augmented delivery — greenfield and legacy, with a track record of improving performance on data-heavy products.
+8+ years as a full-stack developer building web admin, SaaS, dashboards, and 3D/WebGL products across AI SaaS, fintech, logistics, and cybersecurity. Since Jan 2024, founder of OrchestrAI — production AI SaaS (Instagram DMs → structured orders for e-commerce). Strong in React, TypeScript, Node.js, PostgreSQL, Python, and LLM-augmented delivery — greenfield and legacy, with a track record of improving performance on data-heavy products.
 
 **Domains:** AI-based SaaS, Cybersecurity, E-commerce, Enterprise SaaS, Logistics & Delivery, Data Visualization, Real-time systems, Admin/CMS, Building & 3D (Web)
 

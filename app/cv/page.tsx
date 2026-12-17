@@ -7,7 +7,7 @@ import { ogImageUrl } from '@/lib/site'
 export const metadata: Metadata = {
   title: 'CV — Denys Kirev',
   description:
-    'Full-Stack Developer · AI-augmented workflows. Download PDF or view online — single source of truth.',
+    'Full-Stack Developer · AI systems · Founder of OrchestrAI. 8+ years with React, Next.js, TypeScript, Node.js. View online or download the PDF.',
   alternates: { canonical: '/cv' },
   openGraph: {
     url: '/cv',
