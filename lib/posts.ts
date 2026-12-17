@@ -83,7 +83,12 @@ export function sortPostsForHome<T extends PostSummary>(posts: T[]): T[] {
     if (popDiff !== 0) {
       return popDiff
     }
-    return new Date(b.date).getTime() - new Date(a.date).getTime()
+    const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime()
+    if (dateDiff !== 0) {
+      return dateDiff
+    }
+    // Same day (e.g. a series published at once): keep series order.
+    return (a.seriesOrder ?? 99) - (b.seriesOrder ?? 99)
   })
 }
 

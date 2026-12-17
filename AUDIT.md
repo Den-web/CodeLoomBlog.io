@@ -161,8 +161,12 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
   that is not valid YAML (the F1 failure). It is not wired into `pnpm build` yet, so a new tag from the
   decision-desk app cannot break a deploy; add it to CI or `prebuild` when that app uses the list.
 - Old `?topic=guide`-style links fall back to all posts.
-- Still open: the 2024 software-design posts share one date (2024-06-09) and read like a series:
-  give them `series: software-design` and a `seriesOrder` (needs the intended reading order).
+- ✅ The 2024 posts are now the 12-part series `software-design` ("Software Design & Architecture"):
+  career intro → whiteboards → architect's path → requirements → CRC cards → models (1.2.1) →
+  abstraction (1.2.3) → encapsulation (1.2.4) → decomposition (1.2.5) → generalization →
+  architecture is everything → trade-offs. Order follows the course numbering left in some
+  headings. `solution-architect-role-and-responsibilities` (April 2024, different format) stays
+  outside the series.
 - Near-duplicates that compete in search: `design-patterns.mdx` ("TypeScript Best Practices and
   Design Patterns") vs `typescript-best-practices.mdx` ("TypeScript Best Practices and Advanced
   Patterns"); four prompt-engineering posts (`ai-prompts-improvement`, `optimizing-ai-responses`,
@@ -170,8 +174,10 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 - Short, generic descriptions (`code-complexity.mdx:3`, "Understanding code complexity and how to
   measure it"; several "Comprehensive guide to …"). These become the Google snippet and the OG
   subtitle: rewrite to say who it is for and what they will get.
-- Series: OrchestrAI parts 1–3 are ordered correctly (`seriesOrder` 1–3, cross-links resolve). There
-  is no "next / previous in series" navigation on the post page; add it from `series`/`seriesOrder`.
+- ✅ Series navigation: every post in a series shows "Part N of M" under its header and, at the end,
+  the full list of parts with previous/next links (`components/series-nav.tsx`, titles in
+  `lib/series.ts`). Works for OrchestrAI (1–3) and the software-design series. Home cards show
+  "Part N · series title"; posts from the same day keep series order.
 
 ### S5. CV PDF can drift from `data/cv.md` — ✅ drift fixed (CI); naming and privacy open
 
@@ -266,6 +272,11 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 On `ci/cv-pdf-autobuild` (after PR #2 was merged):
 
 12. Rebuild the CV PDF in GitHub Actions when data/cv.md changes (S5)
+13. Call a Vercel deploy hook after the PDF commit (S5)
+
+On `content/software-design-series`:
+
+14. Software Design & Architecture series with series navigation (S4)
 
 `pnpm build` passes with no warnings: 48 posts generated (was 44; contentlayer reports 49 documents
 including the About page).

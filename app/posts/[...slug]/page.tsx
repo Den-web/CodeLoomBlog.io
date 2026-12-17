@@ -4,6 +4,8 @@ import { Metadata } from 'next'
 import { MdxWrapper } from '@/components/mdx-wrapper'
 import { PostExternalLinks } from '@/components/post-external-links'
 import { AuthorIntro } from '@/components/author-intro'
+import { SeriesNav } from '@/components/series-nav'
+import { toPostSummary } from '@/lib/posts'
 import { tagLabel } from '@/lib/taxonomy'
 import { format } from 'date-fns'
 import { CalendarIcon, ClockIcon, TagIcon } from '@heroicons/react/24/outline'
@@ -132,6 +134,8 @@ export default async function PostPage({ params }: PostProps) {
         </div>
       </div>
 
+      <SeriesNav posts={allPosts.map(toPostSummary)} current={post} variant="top" />
+
       <PostExternalLinks post={post} />
 
       {/* Main Content */}
@@ -146,6 +150,8 @@ export default async function PostPage({ params }: PostProps) {
           <div className="flex gap-4">{/* Add social share buttons or other actions here */}</div>
         </div>
       </div>
+
+      <SeriesNav posts={allPosts.map(toPostSummary)} current={post} variant="bottom" />
 
       <AuthorIntro variant="post" />
     </article>
