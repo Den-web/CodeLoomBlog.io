@@ -1,6 +1,9 @@
 # DENYS KIREV
 
-**Full-Stack Developer · React · TypeScript · Node.js**
+**Full-Stack Developer · AI systems · Founder of OrchestrAI**  
+React · TypeScript · Python · LLM agents & evals
+
+**Target roles:** Forward Deployed Engineer (AI) · AI Engineer (full-stack) · Senior Full-Stack (React + Python)
 
 [LinkedIn](https://www.linkedin.com/in/denys-kirev/) · [GitHub](https://github.com/Den-web) · [CV](https://code-loom-blog-io.vercel.app/cv) · [kirevden@gmail.com](mailto:kirevden@gmail.com) · +385 99 7572 031  
 Rijeka, Croatia (GMT+1) · Ukrainian national · Work permit holder (Croatia) · **Languages:** English (B2), Croatian (A2), Ukrainian (Native)
@@ -66,9 +69,9 @@ Worked on interactive 3D and VR desktop web and mobile apps using Three.js, WebG
 
 ## SKILLS
 
-**Backend:** Node.js, Express, Python (FastAPI, Flask), REST, GraphQL, auth/API integrations  
+**Backend:** Python (FastAPI, Flask), Node.js, Express, REST, GraphQL, auth/API integrations  
 **Frontend:** React, Next.js, TypeScript, Redux Toolkit, RTK Query, Vue, Three.js, D3.js, Socket.IO  
-**AI:** LLM integrations, AI-assisted workflows, structured-output pipelines  
+**AI:** LLM extraction pipelines, structured outputs, human-in-the-loop workflows, agents and evals, customer-facing AI rollout  
 **AI dev:** Cursor, Claude, Claude Code, GitHub Copilot, ChatGPT, Codex — codegen, refactors, reviews, docs, tests  
 **Infra:** PostgreSQL, MongoDB, Prisma, Docker, AWS, CI/CD, Linux, Nginx  
 **Tools:** Jest, React Testing Library, Git, Jira, Postman
