@@ -32,8 +32,9 @@ export function AuthorIntro({ variant = 'home' }: AuthorIntroProps) {
       </Heading>
       <p className="mt-3 text-base text-zinc-700 dark:text-zinc-300 max-w-2xl">
         Founder of <strong>OrchestrAI</strong> (since 2024) — AI SaaS that turns Instagram DMs into
-        structured orders. 8+ years with React, TypeScript, Python, Node.js and LLM agents. Here I
-        write about architecture, full-stack delivery and AI in production.
+        structured orders. I take LLM features from demo to production inside real businesses. 8+
+        years with React, TypeScript, Python, Node.js and LLM agents. Here I write about
+        architecture, full-stack delivery and AI in production.
       </p>
       <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
         Open to Forward Deployed Engineer, AI Engineer and senior full-stack roles — remote or
