@@ -7,6 +7,7 @@ import {
   getTopicList,
   homeHref,
 } from '@/lib/posts'
+import { tagLabel } from '@/lib/taxonomy'
 
 interface TopicsNavProps {
   posts: PostSummary[]
@@ -30,7 +31,11 @@ export function TopicsNav({ posts, selectedTopic }: TopicsNavProps) {
     ...(orchestraiCount > 0
       ? [{ topic: ORCHESTRAI_TOPIC, label: 'OrchestrAI', count: orchestraiCount }]
       : []),
-    ...tags.map(tag => ({ topic: tag, label: tag, count: countPostsForTopic(posts, tag) })),
+    ...tags.map(tag => ({
+      topic: tag,
+      label: tagLabel(tag),
+      count: countPostsForTopic(posts, tag),
+    })),
   ]
 
   return (

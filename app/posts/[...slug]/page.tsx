@@ -4,6 +4,7 @@ import { Metadata } from 'next'
 import { MdxWrapper } from '@/components/mdx-wrapper'
 import { PostExternalLinks } from '@/components/post-external-links'
 import { AuthorIntro } from '@/components/author-intro'
+import { tagLabel } from '@/lib/taxonomy'
 import { format } from 'date-fns'
 import { CalendarIcon, ClockIcon, TagIcon } from '@heroicons/react/24/outline'
 import { AUTHOR, SITE_NAME, absoluteUrl, ogImageUrl } from '@/lib/site'
@@ -122,7 +123,7 @@ export default async function PostPage({ params }: PostProps) {
                     key={tag}
                     className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 dark:bg-zinc-800"
                   >
-                    {tag}
+                    {tagLabel(tag)}
                   </span>
                 ))}
               </div>

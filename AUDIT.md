@@ -146,20 +146,23 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 - `content/posts/generalization-classes-subtypes-interfaces.mdx:10` reuses
   `/blog-post-complexity.png` (the Code Complexity cover).
 
-### S4. Tags and taxonomy
+### S4. Tags and taxonomy — ✅ tags fixed on this branch; series and duplicates open
 
-- 12 posts have **no tags** (all the 2024 software-design series: `abstraction-…`,
-  `architects-journey`, `architecture-is-everything`, `crc-cards-…`, `decomposition-…`,
-  `encapsulation-…`, `from-whiteboards-to-millions`, `models-bridge-…`,
-  `requirements-conceptual-technical-design`, `software-architecture-tradeoffs`,
-  `software-design-architecture-career`, `solution-architect-role-and-responsibilities`), so they
-  are unreachable from any topic filter. They also share one date (2024-06-09) and look like a
-  series: give them `series: software-design` and `seriesOrder`.
-- 31 tags for 48 posts; 11 tags are used once (`ACCESSIBILITY`, `ANGULAR`, `CSS`, `HITL`, `NEWS`,
-  `NODE`, `OOP`, `PIPELINE`, `SOFTWARE-DESIGN`, `TOOLS`, `TURBOPACK`) and `GUIDE` is on 23 posts
-  and says nothing. Merge into ~10 topics that match the positioning (AI systems, Architecture,
-  Next.js/React, TypeScript/JavaScript, Security, Performance, Career) and drop `GUIDE`, `WEB`,
-  `CORE`.
+- Was: 12 posts with **no tags** (the 2024 software-design posts), so no topic filter reached them;
+  31 tags for 48 posts, 11 used once, and `GUIDE` on 23 posts saying nothing.
+- Fixed: one vocabulary in `lib/taxonomy.json` — 13 topics plus the reserved `ORCHESTRAI` and
+  `LINKEDIN`, each used by at least 3 posts:
+  AI systems (8), Architecture (13), Software design (8), Career (4), Frontend (8), React (4),
+  Next.js (5), JavaScript (5), TypeScript (3), Backend (3), Security (4), Performance (5),
+  Web platform (3). Every post has 1–3 tags. The site shows labels ("Next.js", "AI systems")
+  instead of raw keys, and the topics list follows the vocabulary order. Frontmatter keeps the
+  same `tags` field with upper-case keys.
+- `pnpm check:tags` (`scripts/check-tags.mjs`) fails on a missing or unknown tag and on frontmatter
+  that is not valid YAML (the F1 failure). It is not wired into `pnpm build` yet, so a new tag from the
+  decision-desk app cannot break a deploy; add it to CI or `prebuild` when that app uses the list.
+- Old `?topic=guide`-style links fall back to all posts.
+- Still open: the 2024 software-design posts share one date (2024-06-09) and read like a series:
+  give them `series: software-design` and a `seriesOrder` (needs the intended reading order).
 - Near-duplicates that compete in search: `design-patterns.mdx` ("TypeScript Best Practices and
   Design Patterns") vs `typescript-best-practices.mdx` ("TypeScript Best Practices and Advanced
   Patterns"); four prompt-engineering posts (`ai-prompts-improvement`, `optimizing-ai-responses`,
@@ -252,6 +255,7 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 8. Add the author block to the end of every post (F3, S6)
 9. Render Markdown tables in posts and stop posts overflowing on mobile (S2b)
 10. Replace the broken OWASP image with a mapping table (S2)
+11. One tag vocabulary for all posts, labels on the site, tag check script (S4)
 
 `pnpm build` passes with no warnings: 48 posts generated (was 44; contentlayer reports 49 documents
 including the About page).

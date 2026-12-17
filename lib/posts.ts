@@ -1,4 +1,5 @@
 import { Post } from 'contentlayer/generated'
+import { TAG_LABELS } from '@/lib/taxonomy'
 
 /** The fields the home page needs — no MDX body, so it stays out of the HTML payload. */
 export type PostSummary = Pick<
@@ -144,7 +145,10 @@ export function getTopicList(posts: PostSummary[]): {
       }
     }
   }
-  const tags = Array.from(tagSet).sort((a, b) => a.localeCompare(b))
+  // Taxonomy order (lib/taxonomy.json), unknown tags last, alphabetically.
+  const order = Object.keys(TAG_LABELS)
+  const rank = (tag: string) => (order.includes(tag) ? order.indexOf(tag) : order.length)
+  const tags = Array.from(tagSet).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
   return {
     orchestraiCount: posts.filter(isOrchestraiPost).length,
     linkedinCount: posts.filter(isLinkedInMirrorPost).length,

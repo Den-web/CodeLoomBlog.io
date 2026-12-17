@@ -15,6 +15,7 @@ import {
   paginatePosts,
   sortPostsForHome,
 } from '@/lib/posts'
+import { tagLabel } from '@/lib/taxonomy'
 
 interface HomePageProps {
   posts: PostSummary[]
@@ -109,14 +110,14 @@ export function HomePage({ posts, topic, page }: HomePageProps) {
                   {post.tags && post.tags.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2 not-prose">
                       {post.tags
-                        .filter(tag => tag !== LINKEDIN_TOPIC)
+                        .filter(tag => tag !== LINKEDIN_TOPIC && tag !== ORCHESTRAI_TOPIC)
                         .map(tag => (
                           <Link
                             key={tag}
                             href={homeHref(tag)}
                             className="text-sm text-pink-600 dark:text-pink-400 hover:underline"
                           >
-                            #{tag}
+                            #{tagLabel(tag)}
                           </Link>
                         ))}
                     </div>

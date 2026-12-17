@@ -1,0 +1,20 @@
+{
+  "_comment": "Allowed values for `tags` in content/posts/*.mdx. Keys are what goes in frontmatter; values are the labels shown on the site. ORCHESTRAI and LINKEDIN are reserved topics with their own logic in lib/posts.ts. Check with: pnpm check:tags",
+  "tags": {
+    "AI": "AI systems",
+    "ARCHITECTURE": "Architecture",
+    "SOFTWARE-DESIGN": "Software design",
+    "CAREER": "Career",
+    "FRONTEND": "Frontend",
+    "REACT": "React",
+    "NEXT-JS": "Next.js",
+    "JAVASCRIPT": "JavaScript",
+    "TYPESCRIPT": "TypeScript",
+    "BACKEND": "Backend",
+    "SECURITY": "Security",
+    "PERFORMANCE": "Performance",
+    "WEB-PLATFORM": "Web platform",
+    "ORCHESTRAI": "OrchestrAI",
+    "LINKEDIN": "LinkedIn"
+  }
+}

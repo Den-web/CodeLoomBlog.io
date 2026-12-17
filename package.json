@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "cv:pdf": "node scripts/build-cv-pdf.mjs",
+    "check:tags": "node scripts/check-tags.mjs",
     "start": "next start",
     "lint": "next lint",
     "format": "prettier --write .",
@@ -48,6 +49,7 @@
     "lint-staged": "^15.5.0",
     "marked": "^15.0.6",
     "prettier": "^3.5.3",
-    "puppeteer-core": "^23.11.1"
+    "puppeteer-core": "^23.11.1",
+    "yaml": "^2.7.0"
   }
 }
