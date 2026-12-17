@@ -16,6 +16,7 @@ import {
   sortPostsForHome,
 } from '@/lib/posts'
 import { tagLabel } from '@/lib/taxonomy'
+import { seriesTitle } from '@/lib/series'
 
 interface HomePageProps {
   posts: PostSummary[]
@@ -105,6 +106,11 @@ export function HomePage({ posts, topic, page }: HomePageProps) {
                   {post.series && post.blogFirst && (
                     <p className="text-sm text-amber-700 dark:text-amber-300 not-prose">
                       Part {post.seriesOrder} — blog first, LinkedIn when we launch
+                    </p>
+                  )}
+                  {post.series && !post.blogFirst && post.seriesOrder && (
+                    <p className="text-sm text-zinc-500 dark:text-zinc-400 not-prose">
+                      Part {post.seriesOrder} · {seriesTitle(post.series)}
                     </p>
                   )}
                   {post.tags && post.tags.length > 0 && (
