@@ -181,8 +181,10 @@ when a value contains an apostrophe. Otherwise the post silently disappears from
 - Fixed: `.github/workflows/cv-pdf.yml` runs on every push to `main` that touches `data/cv.md`,
   `scripts/build-cv-pdf.mjs` or `scripts/cv-pdf.css` (and by hand via "Run workflow"). It builds the
   PDF with the runner's Chrome and the Inter font (same family as the site) and commits it back to
-  `main` as `github-actions[bot]`; Vercel then deploys again with the new PDF. For a minute or two
-  after a CV merge the old PDF is still served. In CI the script fails if Chrome is missing instead
+  `main` as `github-actions[bot]`. Vercel does not deploy commits pushed by the bot, so the
+  workflow then calls a Vercel deploy hook (repository secret `VERCEL_DEPLOY_HOOK_URL`; without it
+  the PDF waits for the next deploy). For a minute or two after a CV merge the old PDF is still
+  served. In CI the script fails if Chrome is missing instead
   of silently skipping.
 - The PDF file name has the year (`…-2026.pdf`); a stable name (`Denys_Kirev-CV.pdf`) keeps old links
   working next year.

@@ -1,5 +1,10 @@
 # Rebuilds the CV PDF (public/cv/*.pdf) whenever data/cv.md or the PDF template changes on main,
-# and commits it back so the next Vercel deploy serves a PDF that matches the online CV.
+# commits it back, and triggers a Vercel production deploy through a deploy hook: Vercel does not
+# deploy commits pushed by github-actions[bot].
+#
+# Setup (once): Vercel → Project → Settings → Git → Deploy Hooks → create a hook for branch "main",
+# then add its URL as the repository secret VERCEL_DEPLOY_HOOK_URL. Without the secret the PDF is
+# still committed, and it goes live with the next deploy.
 name: Build CV PDF
 
 on:
@@ -23,7 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
 
@@ -31,7 +36,7 @@ jobs:
         with:
           version: 10
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 20
           cache: pnpm
@@ -48,6 +53,7 @@ jobs:
         run: pnpm cv:pdf
 
       - name: Commit PDF if it changed
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -60,3 +66,16 @@ jobs:
           # main may have moved while we built; replay on top instead of failing.
           git pull --rebase origin main
           git push origin HEAD:main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Vercel
+        if: steps.commit.outputs.pushed == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK_URL is not set; the new PDF goes live with the next deploy."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$DEPLOY_HOOK" > /dev/null
+          echo "Vercel deploy triggered."
