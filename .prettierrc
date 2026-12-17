@@ -5,5 +5,11 @@
   "trailingComma": "es5",
   "printWidth": 100,
   "bracketSpacing": true,
-  "arrowParens": "avoid"
+  "arrowParens": "avoid",
+  "overrides": [
+    {
+      "files": ["*.md", "*.mdx"],
+      "options": { "embeddedLanguageFormatting": "off" }
+    }
+  ]
 }

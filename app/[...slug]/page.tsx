@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
 import { allPages } from 'contentlayer/generated'
 import { MdxWrapper } from '@/components/mdx-wrapper'
+import { ogImageUrl } from '@/lib/site'
 
 interface PageProps {
   params: {
@@ -30,6 +31,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: page.title,
     description: page.description,
+    alternates: { canonical: `/${page.slugAsParams}` },
+    openGraph: {
+      url: `/${page.slugAsParams}`,
+      title: page.title,
+      description: page.description,
+      images: [{ url: ogImageUrl(page.title, page.description), width: 1200, height: 630 }],
+    },
   }
 }
 

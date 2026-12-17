@@ -1,75 +1,40 @@
-'use client'
-
-import { allPosts } from 'contentlayer/generated'
 import Link from 'next/link'
+import { AuthorIntro } from '@/components/author-intro'
 import { LinkedInPostCard } from '@/components/linkedin-post-card'
 import { PopularPostsSidebar } from '@/components/popular-posts-sidebar'
 import { PostPagination } from '@/components/post-pagination'
 import { TopicsNav } from '@/components/topics-nav'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
 import {
   LINKEDIN_TOPIC,
   ORCHESTRAI_TOPIC,
+  PostSummary,
   filterPostsByTopic,
   formatLinkedInStats,
+  homeHref,
   isLinkedInMirrorPost,
   paginatePosts,
   sortPostsForHome,
 } from '@/lib/posts'
+import { tagLabel } from '@/lib/taxonomy'
 
-const TOPIC_FROM_QUERY: Record<string, string> = {
-  linkedin: LINKEDIN_TOPIC,
-  orchestrai: ORCHESTRAI_TOPIC,
+interface HomePageProps {
+  posts: PostSummary[]
+  topic: string | null
+  page: number
 }
 
-const QUERY_FROM_TOPIC: Partial<Record<string, string>> = {
-  [LINKEDIN_TOPIC]: 'linkedin',
-  [ORCHESTRAI_TOPIC]: 'orchestrai',
-}
-
-export function HomePage() {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const [selectedTopic, setSelectedTopic] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
-
-  useEffect(() => {
-    const q = searchParams.get('topic')
-    if (q && TOPIC_FROM_QUERY[q]) {
-      setSelectedTopic(TOPIC_FROM_QUERY[q])
-    } else if (!q) {
-      setSelectedTopic(null)
-    }
-  }, [searchParams])
-
-  const sortedPosts = useMemo(() => sortPostsForHome(allPosts), [])
-
-  const filteredPosts = useMemo(
-    () => filterPostsByTopic(sortedPosts, selectedTopic),
-    [sortedPosts, selectedTopic]
-  )
-
-  const pagination = useMemo(() => paginatePosts(filteredPosts, page), [filteredPosts, page])
-
-  useEffect(() => {
-    setPage(1)
-  }, [selectedTopic])
-
-  const selectTopic = (topic: string | null) => {
-    setSelectedTopic(topic)
-    const slug = topic ? QUERY_FROM_TOPIC[topic] : null
-    const next = slug ? `/?topic=${slug}` : '/'
-    router.replace(next, { scroll: false })
-  }
-
-  const isLinkedInView = selectedTopic === LINKEDIN_TOPIC
+export function HomePage({ posts, topic, page }: HomePageProps) {
+  const filteredPosts = filterPostsByTopic(sortPostsForHome(posts), topic)
+  const pagination = paginatePosts(filteredPosts, page)
+  const isLinkedInView = topic === LINKEDIN_TOPIC
 
   return (
-    <div className="flex gap-0 max-w-7xl mx-auto w-full">
-      <TopicsNav posts={allPosts} selectedTopic={selectedTopic} onTopicSelect={selectTopic} />
+    <div className="flex flex-col lg:flex-row max-w-7xl mx-auto w-full">
+      <TopicsNav posts={posts} selectedTopic={topic} />
 
-      <div className="flex-1 min-w-0 px-6 pt-12">
+      <div className="flex-1 min-w-0 pt-6 lg:px-6 lg:pt-12">
+        {topic === null && <AuthorIntro />}
+
         {isLinkedInView && (
           <header className="mb-8 not-prose">
             <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50 mb-2">
@@ -83,7 +48,7 @@ export function HomePage() {
           </header>
         )}
 
-        {selectedTopic === ORCHESTRAI_TOPIC && (
+        {topic === ORCHESTRAI_TOPIC && (
           <p className="text-sm text-zinc-600 dark:text-zinc-400 not-prose mb-6">
             Build-in-public: AI architecture for OrchestrAI (Instagram DM → order).
           </p>
@@ -100,7 +65,7 @@ export function HomePage() {
             ))}
           </ul>
         ) : (
-          <div className="prose prose-h2:no-underline dark:prose-invert">
+          <div className="prose prose-h2:no-underline dark:prose-invert max-w-none lg:max-w-[65ch]">
             {pagination.items.map(post => {
               const stats = formatLinkedInStats(post)
               const linkedinMirror = isLinkedInMirrorPost(post)
@@ -116,7 +81,7 @@ export function HomePage() {
                     </span>
                   )}
                   <Link className="no-underline" href={post.slug}>
-                    <h2>{post.title}</h2>
+                    <h2 className="break-words">{post.title}</h2>
                   </Link>
                   {post.description && <p>{post.description}</p>}
                   {linkedinMirror && stats && (
@@ -145,11 +110,15 @@ export function HomePage() {
                   {post.tags && post.tags.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2 not-prose">
                       {post.tags
-                        .filter((tag: string) => tag !== 'LINKEDIN')
-                        .map((tag: string) => (
-                          <span key={tag} className="text-sm text-pink-500 dark:text-pink-400">
-                            #{tag}
-                          </span>
+                        .filter(tag => tag !== LINKEDIN_TOPIC && tag !== ORCHESTRAI_TOPIC)
+                        .map(tag => (
+                          <Link
+                            key={tag}
+                            href={homeHref(tag)}
+                            className="text-sm text-pink-600 dark:text-pink-400 hover:underline"
+                          >
+                            #{tagLabel(tag)}
+                          </Link>
                         ))}
                     </div>
                   )}
@@ -160,16 +129,16 @@ export function HomePage() {
         )}
 
         <PostPagination
+          topic={topic}
           page={pagination.page}
           totalPages={pagination.totalPages}
           totalItems={pagination.totalItems}
           start={pagination.start}
           end={pagination.end}
-          onPageChange={setPage}
         />
       </div>
 
-      <PopularPostsSidebar posts={allPosts} onViewAllLinkedIn={() => selectTopic(LINKEDIN_TOPIC)} />
+      <PopularPostsSidebar posts={posts} />
     </div>
   )
 }

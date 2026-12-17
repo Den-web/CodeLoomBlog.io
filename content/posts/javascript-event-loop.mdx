@@ -2,7 +2,7 @@
 title: 'Understanding JavaScript Event Loop: A Deep Dive'
 description: 'A comprehensive guide to understanding how the JavaScript Event Loop works, including microtasks, macrotasks, and best practices.'
 date: '2025-01-24'
-tags: ['JAVASCRIPT', 'CORE', 'GUIDE']
+tags: ['JAVASCRIPT']
 ---
 
 ## Introduction to Event Loop
@@ -141,17 +141,14 @@ function betterRecursive() {
 ## Best Practices
 
 1. **Break Long Tasks**
-
    - Split long synchronous operations into smaller chunks
    - Use `setTimeout` to give the Event Loop a chance to handle other tasks
 
 2. **Optimize Microtasks**
-
    - Avoid recursive microtasks
    - Group related microtasks together
 
 3. **Handle Errors Properly**
-
    - Always catch Promise rejections
    - Use error boundaries in frameworks
 

@@ -1,96 +1,72 @@
-'use client'
-
-import { Post } from 'contentlayer/generated'
-import { LINKEDIN_TOPIC, ORCHESTRAI_TOPIC, countPostsForTopic, getTopicList } from '@/lib/posts'
+import Link from 'next/link'
+import {
+  LINKEDIN_TOPIC,
+  ORCHESTRAI_TOPIC,
+  PostSummary,
+  countPostsForTopic,
+  getTopicList,
+  homeHref,
+} from '@/lib/posts'
+import { tagLabel } from '@/lib/taxonomy'
 
 interface TopicsNavProps {
-  posts: Post[]
+  posts: PostSummary[]
   selectedTopic: string | null
-  onTopicSelect: (topic: string | null) => void
 }
 
-export function TopicsNav({ posts, selectedTopic, onTopicSelect }: TopicsNavProps) {
+interface TopicItem {
+  topic: string | null
+  label: string
+  count: number
+}
+
+export function TopicsNav({ posts, selectedTopic }: TopicsNavProps) {
   const { orchestraiCount, linkedinCount, tags } = getTopicList(posts)
-  const totalCount = posts.length
 
-  const itemClass = (active: boolean) =>
-    `flex justify-between items-center w-full text-left py-1 px-2 rounded transition-colors ${
-      active ? 'bg-pink-500 text-white' : 'hover:bg-gray-100 dark:hover:bg-gray-800'
-    }`
-
-  const labelClass = (active: boolean) =>
-    active
-      ? 'text-white'
-      : 'text-pink-500 hover:text-pink-600 dark:text-pink-400 dark:hover:text-pink-300'
-
-  const toggle = (topic: string) => onTopicSelect(selectedTopic === topic ? null : topic)
+  const items: TopicItem[] = [
+    { topic: null, label: 'All posts', count: posts.length },
+    ...(linkedinCount > 0
+      ? [{ topic: LINKEDIN_TOPIC, label: 'LinkedIn', count: linkedinCount }]
+      : []),
+    ...(orchestraiCount > 0
+      ? [{ topic: ORCHESTRAI_TOPIC, label: 'OrchestrAI', count: orchestraiCount }]
+      : []),
+    ...tags.map(tag => ({
+      topic: tag,
+      label: tagLabel(tag),
+      count: countPostsForTopic(posts, tag),
+    })),
+  ]
 
   return (
-    <aside className="w-52 shrink-0 pr-6 pt-12 border-r border-zinc-100 dark:border-zinc-800/80">
-      <nav>
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-3">
+    <aside className="lg:w-52 lg:shrink-0 lg:pr-6 lg:pt-12 lg:border-r border-zinc-100 dark:border-zinc-800/80">
+      <nav aria-label="Topics">
+        <h2 className="sr-only lg:not-sr-only text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400 lg:mb-3">
           Topics
         </h2>
-        <ul className="space-y-2">
-          <li>
-            <button
-              type="button"
-              onClick={() => onTopicSelect(null)}
-              className={itemClass(selectedTopic === null)}
-            >
-              <span className={labelClass(selectedTopic === null)}>All posts</span>
-              <span className={selectedTopic === null ? 'text-white' : 'text-gray-500'}>
-                ({totalCount})
-              </span>
-            </button>
-          </li>
-
-          {linkedinCount > 0 && (
-            <li>
-              <button
-                type="button"
-                onClick={() => toggle(LINKEDIN_TOPIC)}
-                className={itemClass(selectedTopic === LINKEDIN_TOPIC)}
-              >
-                <span className={labelClass(selectedTopic === LINKEDIN_TOPIC)}>LinkedIn</span>
-                <span className={selectedTopic === LINKEDIN_TOPIC ? 'text-white' : 'text-gray-500'}>
-                  ({linkedinCount})
-                </span>
-              </button>
-            </li>
-          )}
-
-          {orchestraiCount > 0 && (
-            <li>
-              <button
-                type="button"
-                onClick={() => toggle(ORCHESTRAI_TOPIC)}
-                className={itemClass(selectedTopic === ORCHESTRAI_TOPIC)}
-              >
-                <span className={labelClass(selectedTopic === ORCHESTRAI_TOPIC)}>OrchestrAI</span>
-                <span
-                  className={selectedTopic === ORCHESTRAI_TOPIC ? 'text-white' : 'text-gray-500'}
+        {/* Mobile: one scrollable row of chips; desktop: vertical list. */}
+        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0">
+          {items.map(item => {
+            const active = item.topic === selectedTopic
+            return (
+              <li key={item.topic ?? 'all'} className="shrink-0">
+                <Link
+                  href={homeHref(item.topic)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex justify-between items-center gap-2 whitespace-nowrap rounded-full lg:rounded px-3 py-1.5 lg:px-2 lg:py-1 text-sm transition-colors ${
+                    active
+                      ? 'bg-pink-600 text-white'
+                      : 'border border-zinc-200 dark:border-zinc-800 lg:border-0 text-pink-700 dark:text-pink-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                  }`}
                 >
-                  ({orchestraiCount})
-                </span>
-              </button>
-            </li>
-          )}
-
-          {tags.map(tag => (
-            <li key={tag}>
-              <button
-                type="button"
-                onClick={() => toggle(tag)}
-                className={itemClass(selectedTopic === tag)}
-              >
-                <span className={labelClass(selectedTopic === tag)}>{tag.toUpperCase()}</span>
-                <span className={selectedTopic === tag ? 'text-white' : 'text-gray-500'}>
-                  ({countPostsForTopic(posts, tag)})
-                </span>
-              </button>
-            </li>
-          ))}
+                  <span>{item.label}</span>
+                  <span className={active ? 'text-white' : 'text-zinc-500 dark:text-zinc-400'}>
+                    ({item.count})
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
         </ul>
       </nav>
     </aside>

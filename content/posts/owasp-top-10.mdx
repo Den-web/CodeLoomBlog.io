@@ -2,10 +2,10 @@
 title: 'OWASP Top 10: Understanding Web Security Risks'
 description: 'Deep dive into the OWASP Top 10 web application security risks and how to mitigate them.'
 date: '2025-02-25'
-tags: ['SECURITY', 'WEB', 'GUIDE']
+tags: ['SECURITY']
 ---
 
-<Image src="/blog-post-owasp.png" width="718" height="404" alt="Image" />
+<Image src="/blog-post-owasp.png" width="718" height="404" alt="Cover illustration: OWASP Top 10" />
 
 ## Introduction
 
@@ -19,7 +19,20 @@ This article covers the **OWASP Top 10 vulnerabilities**, how they work, example
 
 Below is a comparison of the OWASP Top 10 vulnerabilities from 2017 to 2021, showcasing the changes and newly introduced risks:
 
-![OWASP Top 10 Evolution](https://owasp.org/www-project-top-ten/assets/images/mapping.png)
+| OWASP Top 10 2021                              | Where it came from in 2017                                    |
+| ---------------------------------------------- | ------------------------------------------------------------- |
+| A01 Broken Access Control                      | A5 Broken Access Control (moved up from #5)                   |
+| A02 Cryptographic Failures                     | A3 Sensitive Data Exposure (renamed, focus on the root cause) |
+| A03 Injection                                  | A1 Injection + A7 Cross-Site Scripting (XSS merged in)        |
+| A04 Insecure Design                            | **New**                                                       |
+| A05 Security Misconfiguration                  | A6 Security Misconfiguration + A4 XML External Entities (XXE) |
+| A06 Vulnerable and Outdated Components         | A9 Using Components with Known Vulnerabilities                |
+| A07 Identification and Authentication Failures | A2 Broken Authentication                                      |
+| A08 Software and Data Integrity Failures       | **New** (absorbs A8 Insecure Deserialization)                 |
+| A09 Security Logging and Monitoring Failures   | A10 Insufficient Logging & Monitoring                         |
+| A10 Server-Side Request Forgery (SSRF)         | **New** (added from the community survey)                     |
+
+Source: [OWASP Top 10:2021](https://owasp.org/Top10/), which also has the official 2017 → 2021 mapping diagram.
 
 The key changes include:
 

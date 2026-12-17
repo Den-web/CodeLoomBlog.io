@@ -32,7 +32,10 @@ export function PostExternalLinks({ post }: PostExternalLinksProps) {
       )}
 
       {post.blogFirst && post.series && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
+        <div
+          lang="uk"
+          className="rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-900 dark:text-amber-100"
+        >
           <strong>Build in public.</strong> Ця стаття з&apos;явилась на блозі раніше за LinkedIn —
           коли OrchestrAI вийде в публічний доступ, опублікуємо серію і в стрічці.
         </div>
